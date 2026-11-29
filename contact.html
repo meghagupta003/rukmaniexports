@@ -61,8 +61,27 @@
     </div>
   </div>
 
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 3rem;
+    align-items: flex-start;
+  }
+
+  @media (max-width: 768px) {
+    .contact-grid {
+      display: block;
+    }
+    /* Optional: keeps spacing between the two stacked columns since gap: 3rem won't work in block mode */
+    .contact-grid > div:first-child {
+      margin-bottom: 3rem;
+    }
+  }
+</style>
+  
   <section class="f-section-tight">
-    <div class="f-wrap" style="display:grid; grid-template-columns:1.2fr 1fr; gap:3rem; align-items:flex-start;">
+    <div class="f-wrap contact-grid">
       <div>
         <form id="contactForm">
           <div class="f-form-row">
