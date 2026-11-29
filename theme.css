@@ -407,6 +407,7 @@ nav.primary-nav a::after{ bottom:0; background:var(--f-brass-deep); }
     width: 100%;
     min-width: 0;
     max-width: 100%;
+     display: block;
   }
 }
 
