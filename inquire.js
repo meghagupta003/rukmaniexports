@@ -55,8 +55,6 @@ function injectInquireModal() {
       <div id="inquireSuccessView" style="display:none; text-align:center; padding:1rem 0;" role="status">
       <p id="inquireSuccessTitle" style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:0.8rem;">Thank You.</p>
       <p id="inquireSuccessMsg" style="margin-bottom:1.6rem;">We've received your inquiry and read every one personally. For the fastest response, you can also message us directly on WhatsApp:</p>
-       // <p style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:0.8rem;">Thank You.</p>
-       // <p style="margin-bottom:1.6rem;">We've received your inquiry and read every one personally. For the fastest response, you can also message us directly on WhatsApp:</p>
         <a href="#" id="whatsappFollowup" target="_blank" rel="noopener" class="btn btn-solid" style="border:none; display:inline-flex;">Message Us on WhatsApp →</a>
       </div>
     </div>`;
