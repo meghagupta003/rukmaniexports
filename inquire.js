@@ -53,8 +53,10 @@ function injectInquireModal() {
         </form>
       </div>
       <div id="inquireSuccessView" style="display:none; text-align:center; padding:1rem 0;" role="status">
-        <p style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:0.8rem;">Thank You.</p>
-        <p style="margin-bottom:1.6rem;">We've received your inquiry and read every one personally. For the fastest response, you can also message us directly on WhatsApp:</p>
+      <p id="inquireSuccessTitle" style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:0.8rem;">Thank You.</p>
+      <p id="inquireSuccessMsg" style="margin-bottom:1.6rem;">We've received your inquiry and read every one personally. For the fastest response, you can also message us directly on WhatsApp:</p>
+       // <p style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:0.8rem;">Thank You.</p>
+       // <p style="margin-bottom:1.6rem;">We've received your inquiry and read every one personally. For the fastest response, you can also message us directly on WhatsApp:</p>
         <a href="#" id="whatsappFollowup" target="_blank" rel="noopener" class="btn btn-solid" style="border:none; display:inline-flex;">Message Us on WhatsApp →</a>
       </div>
     </div>`;
@@ -115,6 +117,65 @@ async function handleInquireSubmit(e) {
   submitBtn.textContent = 'Sending…';
   submitBtn.disabled = true;
 
+  // Did the lead actually get saved?
+  let saved = false;
+  try {
+    const res = await fetch(SHEETS_WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    saved = json.status === 'success';
+  } catch (err) {
+    console.error('Inquiry submission failed:', err);
+  }
+
+  // Fire the conversion only after a confirmed save
+  if (saved && typeof gtag === 'function') {
+    gtag('event', 'generate_lead');
+  }
+
+  // Pre-filled WhatsApp message (always available as a fallback)
+  const waText = encodeURIComponent(
+    `Hello Rukmani Exports, I'd like to inquire about: ${data.item || '(general inquiry)'}\n\n` +
+    `Name: ${data.name}\nEmail: ${data.email}\n${data.phone ? 'Phone: ' + data.phone + '\n' : ''}` +
+    `I'm reaching out as: ${data.type}\n\n${data.message ? 'Message: ' + data.message : ''}`
+  );
+  document.getElementById('whatsappFollowup').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+
+  // Show the right message
+  const title = document.getElementById('inquireSuccessTitle');
+  const msg = document.getElementById('inquireSuccessMsg');
+  if (saved) {
+    title.textContent = 'Thank You.';
+    msg.textContent = "We've received your inquiry and read every one personally. For the fastest response, you can also message us directly on WhatsApp:";
+  } else {
+    title.textContent = 'Almost There.';
+    msg.textContent = "We couldn't save your inquiry automatically. Please tap the button below to send it to us directly on WhatsApp so it reaches us right away:";
+  }
+
+  document.getElementById('inquireFormView').style.display = 'none';
+  document.getElementById('inquireSuccessView').style.display = 'block';
+  submitBtn.textContent = 'Send Inquiry';
+  submitBtn.disabled = false;
+}
+
+/* async function handleInquireSubmit(e) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('inq-name').value,
+    email: document.getElementById('inq-email').value,
+    phone: document.getElementById('inq-phone').value,
+    type: document.getElementById('inq-type').value,
+    item: document.getElementById('inq-item').value,
+    message: document.getElementById('inq-message').value,
+  };
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.textContent = 'Sending…';
+  submitBtn.disabled = true;
+
   try {
     if (!SHEETS_WEBAPP_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_URL')) {
       await fetch(SHEETS_WEBAPP_URL, {
@@ -143,6 +204,6 @@ async function handleInquireSubmit(e) {
   document.getElementById('inquireSuccessView').style.display = 'block';
   submitBtn.textContent = 'Send Inquiry';
   submitBtn.disabled = false;
-}
+}*/
 
 document.addEventListener('DOMContentLoaded', injectInquireModal);
